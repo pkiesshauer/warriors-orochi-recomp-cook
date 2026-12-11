@@ -1,6 +1,6 @@
 # Warriors Orochi for Windows, built from your own disc
 
-A [Recomp Cook](#about-recomp-cook) recipe that turns your own copy of **Warriors Orochi** (PlayStation 2, USA, SLUS-21662) into a Windows program, with widescreen and sharper graphics. It builds Seugildinho's [WarriorsOrochi-PCPort](https://github.com/Seugildinho/WarriorsOrochi-PCPort) on your PC.
+A [Recomp Cook](https://github.com/pkiesshauer/recomp-cook) recipe that turns your own copy of **Warriors Orochi** (PlayStation 2, USA, SLUS-21662) into a Windows program, with widescreen and sharper graphics. It builds Seugildinho's [WarriorsOrochi-PCPort](https://github.com/Seugildinho/WarriorsOrochi-PCPort) on your PC.
 
 **No game files are included or downloaded.** You need your own disc as an `.iso` file. The game's code is translated on your PC, and the result stays there. Don't share the finished game folder: it contains the game's program code.
 
@@ -46,7 +46,7 @@ The release zip holds `RecompCook.exe`, the packed recipe and a `recomplauncher.
 
 ## About Recomp Cook
 
-Recomp Cook is a small Windows app that builds console recompilation projects from recipes like this one, so players don't have to set up compilers. It isn't published on its own yet. The release includes version 0.6.0.
+Recomp Cook is a small Windows app that builds console recompilation projects from recipes like this one, so players don't have to set up compilers. Its source and releases are at [pkiesshauer/recomp-cook](https://github.com/pkiesshauer/recomp-cook). Release v1.3.0 here includes version 0.6.0, built before that repository existed; later releases will take it from there. Problems with the app itself can go there too.
 
 ## Problems
 
