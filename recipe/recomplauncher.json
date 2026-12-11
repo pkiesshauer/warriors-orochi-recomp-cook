@@ -1,0 +1,343 @@
+{
+  "format": 1,
+  "name": "Warriors Orochi",
+  "start": {
+    "program": [
+      "WarriorsOrochi.exe"
+    ]
+  },
+  "config": [
+    {
+      "id": "main",
+      "format": "ini",
+      "file": [
+        {
+          "path": "{install}/orochi-settings.ini"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "id": "display",
+      "label": "Display Mode",
+      "group": "Display",
+      "help": "F10 switches while the game runs.",
+      "choices": [
+        {
+          "label": "Window",
+          "set": {
+            "display": "window"
+          }
+        },
+        {
+          "label": "Full Screen",
+          "set": {
+            "display": "fullscreen"
+          }
+        }
+      ],
+      "defaults": {
+        "display": "window"
+      }
+    },
+    {
+      "id": "scale",
+      "label": "Internal Resolution",
+      "group": "Display",
+      "help": "The resolution the game is drawn at. Lower it if the game runs slowly.",
+      "choices": [
+        {
+          "label": "640x448 (PlayStation 2)",
+          "set": {
+            "scale": "1"
+          }
+        },
+        {
+          "label": "1280x896",
+          "set": {
+            "scale": "2"
+          }
+        },
+        {
+          "label": "1920x1344",
+          "set": {
+            "scale": "3"
+          }
+        },
+        {
+          "label": "2560x1792",
+          "set": {
+            "scale": "4"
+          }
+        },
+        {
+          "label": "3200x2240",
+          "set": {
+            "scale": "5"
+          }
+        },
+        {
+          "label": "3840x2688 (4K)",
+          "set": {
+            "scale": "6"
+          }
+        },
+        {
+          "label": "5120x3584",
+          "set": {
+            "scale": "8"
+          }
+        }
+      ],
+      "defaults": {
+        "scale": "2"
+      }
+    },
+    {
+      "id": "aspect",
+      "label": "Aspect Ratio",
+      "group": "Display",
+      "choices": [
+        {
+          "label": "16:9 (widescreen)",
+          "set": {
+            "aspect": "16:9"
+          }
+        },
+        {
+          "label": "4:3 (original)",
+          "set": {
+            "aspect": "4:3"
+          }
+        }
+      ],
+      "defaults": {
+        "aspect": "16:9"
+      }
+    },
+    {
+      "id": "window",
+      "label": "Window Size",
+      "group": "Display",
+      "choices": [
+        {
+          "label": "960 x 540",
+          "set": {
+            "window": "960x540"
+          }
+        },
+        {
+          "label": "1280 x 720",
+          "set": {
+            "window": "1280x720"
+          }
+        },
+        {
+          "label": "1600 x 900",
+          "set": {
+            "window": "1600x900"
+          }
+        },
+        {
+          "label": "1920 x 1080",
+          "set": {
+            "window": "1920x1080"
+          }
+        }
+      ],
+      "defaults": {
+        "window": "1280x720"
+      },
+      "when": {
+        "display": "window",
+        "aspect": "16:9"
+      }
+    },
+    {
+      "id": "fxaa",
+      "label": "Smoothing (FXAA)",
+      "group": "Graphics",
+      "help": "Softens jagged edges.",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "fxaa": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "fxaa": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "fxaa": "0"
+      }
+    },
+    {
+      "id": "audio",
+      "label": "Sound",
+      "group": "Sound",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "audio": "off"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "audio": "on"
+          }
+        }
+      ],
+      "defaults": {
+        "audio": "on"
+      }
+    },
+    {
+      "id": "volume",
+      "label": "Volume",
+      "group": "Sound",
+      "choices": [
+        {
+          "label": "10%",
+          "set": {
+            "volume": "10"
+          }
+        },
+        {
+          "label": "20%",
+          "set": {
+            "volume": "20"
+          }
+        },
+        {
+          "label": "30%",
+          "set": {
+            "volume": "30"
+          }
+        },
+        {
+          "label": "40%",
+          "set": {
+            "volume": "40"
+          }
+        },
+        {
+          "label": "50%",
+          "set": {
+            "volume": "50"
+          }
+        },
+        {
+          "label": "60%",
+          "set": {
+            "volume": "60"
+          }
+        },
+        {
+          "label": "70%",
+          "set": {
+            "volume": "70"
+          }
+        },
+        {
+          "label": "80%",
+          "set": {
+            "volume": "80"
+          }
+        },
+        {
+          "label": "90%",
+          "set": {
+            "volume": "90"
+          }
+        },
+        {
+          "label": "100%",
+          "set": {
+            "volume": "100"
+          }
+        }
+      ],
+      "defaults": {
+        "volume": "100"
+      },
+      "when": {
+        "audio": "on"
+      }
+    },
+    {
+      "id": "autosave",
+      "label": "Automatic Save",
+      "group": "Game",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "autosave": "off"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "autosave": "on"
+          }
+        }
+      ],
+      "defaults": {
+        "autosave": "on"
+      }
+    },
+    {
+      "id": "cheat_invincible",
+      "label": "Invincible",
+      "group": "Cheats",
+      "help": "Hits don't take health from your character.",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "cheat_invincible": "off"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "cheat_invincible": "on"
+          }
+        }
+      ],
+      "defaults": {
+        "cheat_invincible": "off"
+      }
+    },
+    {
+      "id": "cheat_musou",
+      "label": "Infinite Musou",
+      "group": "Cheats",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "cheat_musou": "off"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "cheat_musou": "on"
+          }
+        }
+      ],
+      "defaults": {
+        "cheat_musou": "off"
+      }
+    }
+  ]
+}

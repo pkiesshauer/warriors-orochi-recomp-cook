@@ -1,0 +1,61 @@
+# Warriors Orochi for Windows, built from your own disc
+
+A [Recomp Cook](#about-recomp-cook) recipe that turns your own copy of **Warriors Orochi** (PlayStation 2, USA, SLUS-21662) into a Windows program, with widescreen and sharper graphics. It builds Seugildinho's [WarriorsOrochi-PCPort](https://github.com/Seugildinho/WarriorsOrochi-PCPort) on your PC.
+
+**No game files are included or downloaded.** You need your own disc as an `.iso` file. The game's code is translated on your PC, and the result stays there. Don't share the finished game folder: it contains the game's program code.
+
+## What you need
+
+- Windows 10 or 11, 64-bit, with a processor that has AVX2 (most since 2015) and a DirectX 11 graphics card
+- Your Warriors Orochi disc (USA) as an `.iso`, about 2.5 GB
+- About 6 GB of free space on drive C: while building, and an internet connection
+- Docker Desktop is optional. Without it, Recomp Cook downloads portable build tools (about 330 MB) and shows you the list first.
+
+## With Quiver
+
+1. In Quiver, add this repository as an app from GitHub: `pkiesshauer/warriors-orochi-recomp-cook`.
+2. Press **Play** and choose your `.iso`.
+3. The first build takes 10 to 20 minutes. Afterwards Recomp Cook asks whether to keep the build files (the next build is faster) or delete them (you get the space back).
+
+The game's settings (window size, graphics, sound) appear in Quiver's **Settings** tab.
+
+## Without Quiver
+
+1. Download `warriors-orochi-<version>-windows-x64.zip` from [Releases](../../releases) and unzip it into a folder of its own.
+2. Open `RecompCook.exe`. Windows SmartScreen may warn about an unknown app: click **More info**, then **Run anyway**.
+3. Drag the `.recipe` file onto the window, choose your `.iso` and an output folder, and click **Run**.
+
+Start the game with `WarriorsOrochi.exe`. `WarriorsOrochi-Setup.exe` changes graphics, sound, controls and cheats. Saves are in `data\mc0` inside the game folder. Keep the `.iso` where it is: the game reads it while you play.
+
+## What's in here
+
+`recipe/` is the recipe:
+
+| File | Does |
+|---|---|
+| `recipe.json` | What it builds, from which commit, and the checksum of the one disc it accepts |
+| `build.sh` | The build steps. The same script runs in Docker and without it |
+| `Dockerfile` | The build tools when Docker is used |
+| `port_sources.py`, `port_cmake.py`, `llvm-mingw.cmake` | Let the port, which upstream builds with Visual Studio, build with the free llvm-mingw compiler |
+| `vu_images.py` | Rebuilds the port's fast 3D programs from your disc. It holds only file offsets and checksums |
+| `english.py` | Translates the port's setup program from Portuguese |
+| `utf8.manifest` | Lets the game run from folders whose names have letters like ö |
+| `recomplauncher.json` | Tells launchers how to start the game and where its settings are |
+
+The release zip holds `RecompCook.exe`, the packed recipe and a `recomplauncher.json` that runs the build as Quiver's setup step.
+
+## About Recomp Cook
+
+Recomp Cook is a small Windows app that builds console recompilation projects from recipes like this one, so players don't have to set up compilers. It isn't published on its own yet. The release includes version 0.6.0.
+
+## Problems
+
+If a build fails, Recomp Cook writes a report: `RecompCook-cache\report` in the game's folder with Quiver, or **Save bug report** in the app. Open an issue and attach `build.log` and `run-info.txt`. They contain your folder names but no game files.
+
+## Credits and licence
+
+- [WarriorsOrochi-PCPort](https://github.com/Seugildinho/WarriorsOrochi-PCPort) by Seugildinho, GPL-3.0. It uses [PS2Recomp](https://github.com/ran-j/PS2Recomp) and [PCSX2](https://github.com/PCSX2/pcsx2).
+- Built with [llvm-mingw](https://github.com/mstorsjo/llvm-mingw), [CMake](https://cmake.org), [Ninja](https://ninja-build.org), [Python](https://www.python.org) and [Git for Windows](https://gitforwindows.org).
+- Warriors Orochi is a trademark of its owners. This project isn't affiliated with them.
+
+The recipe is licensed under GPL-3.0, like the port it changes. See [LICENSE](LICENSE).

@@ -1,0 +1,40 @@
+{
+  // Warriors Orochi (PS2, USA) as a Windows program, from Seugildinho's PS2Recomp port.
+  // PS2Recomp needs work per game, so each PS2 game gets its own recipe.
+  // Everything game-derived stays in the build's work files and the player's output folder.
+  "schemaVersion": 1,
+  "id": "warriors-orochi",
+  "name": "Warriors Orochi (PS2)",
+  "version": "1.3.0",
+  "description": "Turns your own Warriors Orochi disc (PlayStation 2, USA) into a Windows program with widescreen and sharper graphics, using the WarriorsOrochi-PCPort project.",
+  "notes": "Needs the USA disc (SLUS-21662) as an .iso, and a PC with an AVX2 processor (most since 2015) and a DirectX 11 graphics card. Start WarriorsOrochi.exe to play; open WarriorsOrochi-Setup.exe to change graphics, sound, controls or cheats. Keep the .iso where it is: the game reads it while you play. Saves are in data\\mc0 inside the game folder.",
+  "tested": "2026-12-11",
+  "source": {
+    "repo": "https://github.com/Seugildinho/WarriorsOrochi-PCPort.git",
+    "commit": "214d5dc3a92d128e26a5bab3d00772b411519ac0"
+  },
+  // Tools for building without Docker.
+  "direct": ["llvm-mingw", "cmake", "ninja", "python"],
+  "inputs": [
+    {
+      "id": "disc",
+      "label": "Warriors Orochi disc image",
+      "description": "Your own disc (PS2, USA, SLUS-21662) as an .iso file, about 2.5 GB. Other regions don't work.",
+      "match": ["*orochi*.iso", "*.iso"],
+      "pick": "file",
+      "variants": [
+        { "label": "USA (SLUS-21662)", "sha256": "1c7a1ee34b56612593625ad327f38e3b955c850320b13cfaecada326f86df85e" }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "ENGLISH_SETUP",
+      "label": "English setup program",
+      "description": "The port's setup program is in Portuguese; this translates it. The game itself is always in English.",
+      "type": "bool",
+      "default": "true",
+      "advanced": true
+    }
+  ]
+}
