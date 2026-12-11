@@ -44,6 +44,8 @@ Start the game with `WarriorsOrochi.exe`. `WarriorsOrochi-Setup.exe` changes gra
 
 The release zip holds `RecompCook.exe`, the packed recipe and a `recomplauncher.json` that runs the build as Quiver's setup step.
 
+Releases are made by GitHub Actions (`.github/workflows/release.yml`) when a tag like `v1.3.1` is pushed: it takes the Recomp Cook release named at the top of that file, checks its SHA-256, and packs it with this recipe. The tag must match `version` in `recipe.json`. Every release makes players' Quiver build the game again, so changes to this README alone don't get one.
+
 ## About Recomp Cook
 
 Recomp Cook is a small Windows app that builds console recompilation projects from recipes like this one, so players don't have to set up compilers. Its source and releases are at [pkiesshauer/recomp-cook](https://github.com/pkiesshauer/recomp-cook). Release v1.3.0 here includes version 0.6.0, built before that repository existed; later releases will take it from there. Problems with the app itself can go there too.

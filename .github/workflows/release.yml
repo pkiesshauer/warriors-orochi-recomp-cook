@@ -1,0 +1,72 @@
+name: Release
+
+# Push a tag named like the recipe's version (v1.3.1 for "version": "1.3.1") to publish a release.
+# Pushes to main and pull requests only check that the package can be made.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: write
+
+env:
+  # The Recomp Cook release that goes into the package. Change both together, deliberately:
+  # https://github.com/pkiesshauer/recomp-cook/releases lists each version's SHA-256.
+  APP_VERSION: '0.6.0'
+  APP_SHA256: 'ae4da57239cd1ea3bf12c6e90a25b43c08dfc49407aea8441046460823c53465'
+  GAME_FOLDER: 'Warriors Orochi'
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: game
+      - name: Get Recomp Cook's packing scripts
+        uses: actions/checkout@v4
+        with:
+          repository: pkiesshauer/recomp-cook
+          ref: v${{ env.APP_VERSION }}
+          path: app
+      - name: Download RecompCook.exe and check it
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "v$env:APP_VERSION" --repo pkiesshauer/recomp-cook --pattern RecompCook.exe --dir app/dist/app
+          if ($LASTEXITCODE -ne 0) { throw "Couldn't download Recomp Cook $env:APP_VERSION" }
+          $have = (Get-FileHash app/dist/app/RecompCook.exe -Algorithm SHA256).Hash.ToLower()
+          if ($have -ne $env:APP_SHA256) { throw "RecompCook.exe has SHA-256 $have, expected $env:APP_SHA256" }
+      - name: Check the tag matches the recipe's version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: powershell
+        run: |
+          $json = Get-Content game/recipe/recipe.json -Raw
+          $version = [regex]::Match($json, '"version"\s*:\s*"([^"]+)"').Groups[1].Value
+          if ("v$version" -ne '${{ github.ref_name }}') { throw "recipe.json says $version, the tag says ${{ github.ref_name }}" }
+      - name: Make the Quiver package
+        shell: powershell
+        run: |
+          & app/tools/pack-quiver.ps1 game/recipe -GameFolder $env:GAME_FOLDER -OutDir out
+          Get-ChildItem out -Filter *.zip | Format-Table Name, Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quiver-package
+          path: out/*.zip
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zip = (Get-ChildItem out -Filter *.zip).FullName
+          $notes = @"
+          Recipe ${{ github.ref_name }} with Recomp Cook $env:APP_VERSION (https://github.com/pkiesshauer/recomp-cook/releases/tag/v$env:APP_VERSION).
+
+          Built by GitHub Actions from commit ${{ github.sha }}. No game files are included: you need your own disc as an .iso.
+          "@
+          gh release create '${{ github.ref_name }}' $zip --repo '${{ github.repository }}' --title "Warriors Orochi recipe ${{ github.ref_name }}" --notes $notes
+          if ($LASTEXITCODE -ne 0) { throw 'Creating the release failed' }
