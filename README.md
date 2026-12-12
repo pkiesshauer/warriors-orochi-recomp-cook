@@ -33,7 +33,7 @@ The game's settings (window size, graphics, sound) appear in Quiver's **Settings
 
 ## Japanese voices (optional)
 
-To hear the original Japanese voice acting while keeping English text and subtitles, put your own **Musou Orochi** disc (PS2, Japan, SLPM-66721) as an `.iso` **in the same folder as the US disc**, then build (or press Play in Quiver). Recomp Cook finds it on its own and copies the voices into `Warriors Orochi\mods\japanese-voices`. Neither disc is changed.
+To hear the original Japanese voice acting while keeping English text and subtitles, tick **Japanese voices** in Recomp Cook and choose your own **Musou Orochi** disc (PS2, Japan, SLPM-66721, as an `.iso`) in the **Japanese disc image** row that appears, then click **Run**. If the disc is in the same folder as the US disc, the row fills in by itself; that is also how Quiver finds it. The voices are copied into `Warriors Orochi\mods\japanese-voices`. Neither disc is changed.
 
 - To switch them off and on: in Recomp Cook, untick or tick **Japanese voices** and click **Run** (about 30 seconds, nothing is compiled). In Quiver: **Settings > Sound > Japanese Voices**, which applies the next time the game starts. By hand: `japanese_voices=off` (or `=on`) in `orochi-settings.ini` in the game folder.
 - The story dialogue and narration, the officers' shouts and battle lines, and the five story videos with speech are Japanese. The ending video keeps the English voices for now.

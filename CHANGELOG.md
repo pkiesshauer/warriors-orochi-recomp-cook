@@ -2,6 +2,13 @@
 
 Each section is one release; the newest is at the top. A release's text on GitHub is its section here.
 
+## 1.4.2
+
+- **The Japanese disc has its own field.** When **Japanese voices** is ticked, a row **Japanese disc image** appears under Files and folders, with its own **Browse…** button. The disc can be in any folder now. **Run** waits until it is chosen and recognized.
+- If the Japanese disc is already next to the US disc, the row fills in by itself.
+- **Japanese voices is now off by default,** so players without the Japanese disc aren't asked for it. If you used the Japanese voices before, tick the box again and click **Run** (about 30 seconds: the mod is kept, nothing is compiled).
+- Needs Recomp Cook 0.8.0, which is included in the release package. The **Update** button installs both.
+
 ## 1.4.1
 
 - **Battle voices are Japanese too.** In 1.4.0 the officers' shouts and battle lines stayed English. They are in the game's battle sound banks, which the mod now also takes from your Japanese disc (about 28 MB more).

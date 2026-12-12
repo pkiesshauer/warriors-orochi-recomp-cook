@@ -201,7 +201,7 @@ if [[ "${JAPANESE_VOICES:-true}" != "true" ]]; then
     info "Japanese voices are off (the setting). The game uses the English voices."
 elif [[ -z "${INPUT_JPDISC:-}" ]]; then
     rm -f "$MODS/disc-overlay.txt"
-    info "For Japanese voices, put your Japanese disc (Musou Orochi, SLPM-66721) as an .iso next to the US one."
+    info "For Japanese voices, choose your Japanese disc (Musou Orochi, SLPM-66721) under Files and folders."
 else
     JP_VOICES_KEY=$(stage_key jp-voices 1 "${INPUT_DISC_SHA1:-}" "${INPUT_JPDISC_SHA1:-}" @"$RECIPE/jp_voices.py")
     mod_files() { sed -n 's/^[0-9]* [0-9]* "\(.*\)".*/\1/p' "$JP_VOICES/overlay.txt"; }
@@ -225,7 +225,7 @@ else
     # Reported as built, so an update check finds a deleted list or mod file and runs this step again.
     echo "##published $DEST/mods/disc-overlay.txt" >&2
     mod_files | while read -r f; do echo "##published $DEST/mods/$f" >&2; done
-    info "Japanese voices are ready. Switch them in Quiver: Settings > Sound > Japanese Voices (the ending video keeps the English ones)."
+    info "Japanese voices are on (the ending video keeps the English ones). Untick Japanese voices and Run to switch them off; in Quiver: Settings > Sound > Japanese Voices."
 fi
 info "Play with WarriorsOrochi.exe in \"$DEST\"."
 done_ok

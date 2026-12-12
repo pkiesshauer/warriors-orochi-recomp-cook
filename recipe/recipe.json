@@ -5,7 +5,7 @@
   "schemaVersion": 1,
   "id": "warriors-orochi",
   "name": "Warriors Orochi (PS2)",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "Turns your own Warriors Orochi disc (PlayStation 2, USA) into a Windows program with widescreen and sharper graphics, using the WarriorsOrochi-PCPort project.",
   "notes": "Needs the USA disc (SLUS-21662) as an .iso, and a PC with an AVX2 processor (most since 2015) and a DirectX 11 graphics card. Start WarriorsOrochi.exe to play; open WarriorsOrochi-Setup.exe to change graphics, sound, controls or cheats. Keep the .iso where it is: the game reads it while you play. Saves are in data\\mc0 inside the game folder.",
   "tested": "2026-12-12",
@@ -31,12 +31,14 @@
       ]
     },
     {
-      // Optional: found next to the US disc. Its voices replace the English ones (jp_voices.py).
+      // Needed while "Japanese voices" is on; its voices replace the English ones (jp_voices.py).
+      // Left empty, it is looked for next to the US disc (that's also how Quiver finds it).
       "id": "jpdisc",
-      "label": "Japanese disc for Japanese voices",
-      "description": "Your own Musou Orochi disc (PS2, Japan, SLPM-66721) as an .iso, in the same folder as the US disc. The voices come from it; text stays English.",
+      "label": "Japanese disc image",
+      "description": "Your own Musou Orochi disc (PS2, Japan, SLPM-66721) as an .iso file, about 3.5 GB. The voices come from it; text stays English.",
       "match": ["*musou*.iso", "*.iso"],
-      "required": false,
+      "pick": "file",
+      "when": { "JAPANESE_VOICES": "true" },
       "variants": [
         { "label": "Japan (SLPM-66721)", "sha256": "80eb5026a77860a33f280d5a0712fcff50fa4ca52432ac63d00646534688fa99" }
       ]
@@ -46,9 +48,9 @@
     {
       "key": "JAPANESE_VOICES",
       "label": "Japanese voices",
-      "description": "Uses the Japanese voice acting when your Musou Orochi disc (Japan) is in the same folder as the US disc. Text stays English. Switching needs no rebuild.",
+      "description": "Uses the Japanese voice acting from your own Musou Orochi disc (Japan), which you choose under Files and folders. Text stays English. Switching takes about 30 seconds: the game isn't compiled again.",
       "type": "bool",
-      "default": "true"
+      "default": "false"
     },
     {
       "key": "ENGLISH_SETUP",

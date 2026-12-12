@@ -15,9 +15,10 @@ Alt+F4 = close the game.
 Game controllers connected to Windows work too.
 
 JAPANESE VOICES
-If your own Japanese disc (Musou Orochi, SLPM-66721) is an .iso in the same folder as
-the US disc when the game is built, the game uses the Japanese voices; text stays
-English. The parts it needs are copied to mods\japanese-voices.
+Tick Japanese voices in Recomp Cook and choose your own Japanese disc (Musou Orochi,
+SLPM-66721, as an .iso) in the row that appears; then the game uses the Japanese voices,
+and text stays English. The parts it needs are copied to mods\japanese-voices.
+(In Quiver, put the Japanese .iso in the same folder as the US disc instead.)
 To switch them off and on: in Quiver, Settings > Sound > Japanese Voices. Without
 Quiver, add the line japanese_voices=off (or =on) to orochi-settings.ini in the game
 folder. Either applies the next time the game starts, without building again.
