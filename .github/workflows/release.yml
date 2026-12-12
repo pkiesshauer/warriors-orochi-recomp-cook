@@ -52,10 +52,10 @@ jobs:
         shell: powershell
         run: |
           $version = '${{ github.ref_name }}'.TrimStart('v')
-          $log = Get-Content game/CHANGELOG.md -Raw
+          $log = Get-Content game/CHANGELOG.md -Raw -Encoding UTF8
           $m = [regex]::Match($log, "(?ms)^## $([regex]::Escape($version))[ \t]*\r?\n(.*?)(?=^## |\z)")
           if (-not $m.Success -or -not $m.Groups[1].Value.Trim()) { throw "CHANGELOG.md has no notes for ${version}: add a '## $version' section" }
-          Set-Content changes.md $m.Groups[1].Value.Trim() -Encoding utf8
+          [IO.File]::WriteAllText("$PWD\changes.md", $m.Groups[1].Value.Trim(), (New-Object Text.UTF8Encoding($false)))
       - name: Make the Quiver package
         shell: powershell
         run: |
@@ -72,10 +72,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $zip = (Get-ChildItem out -Filter *.zip).FullName
-          $changes = Get-Content changes.md -Raw
+          $changes = Get-Content changes.md -Raw -Encoding UTF8
           $notes = "$changes`n`n---`n`nRecipe ${{ github.ref_name }} with Recomp Cook $env:APP_VERSION (https://github.com/pkiesshauer/recomp-cook/releases/tag/v$env:APP_VERSION). " +
                    "Built by GitHub Actions from commit ${{ github.sha }}. No game files are included: you need your own disc as an .iso. " +
                    "Every version's changes: CHANGELOG.md."
-          Set-Content notes.md $notes -Encoding utf8
+          [IO.File]::WriteAllText("$PWD\notes.md", $notes, (New-Object Text.UTF8Encoding($false)))
           gh release create '${{ github.ref_name }}' $zip --repo '${{ github.repository }}' --title "Warriors Orochi recipe ${{ github.ref_name }}" --notes-file notes.md
           if ($LASTEXITCODE -ne 0) { throw 'Creating the release failed' }
