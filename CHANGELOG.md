@@ -2,6 +2,11 @@
 
 Each section is one release; the newest is at the top. A release's text on GitHub is its section here.
 
+## 1.4.4
+
+- Comes with Recomp Cook 0.9.1: from now on, the update dialog also shows what's new in Recomp Cook itself, not just in this recipe.
+- Nothing about the game changes. Recomp Cook will say "Already built": no build needed.
+
 ## 1.4.3
 
 - Tells Recomp Cook which changes need the game compiled again and which only take a quick build, for its new overview of what Run will do.
