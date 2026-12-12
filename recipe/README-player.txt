@@ -14,6 +14,13 @@ F10 = full screen / window, F12 = screenshot (saved in the data folder),
 Alt+F4 = close the game.
 Game controllers connected to Windows work too.
 
+JAPANESE VOICES
+If your own Japanese disc (Musou Orochi, SLPM-66721) is an .iso in the same folder as
+the US disc when the game is built, the game uses the Japanese voices; text stays
+English. The parts it needs are copied to mods\japanese-voices. The setting
+"Japanese voices" in Recomp Cook switches them off and on without building again.
+The ending video keeps the English voices.
+
 SAVES
 In data\mc0. Before each automatic save the previous one is copied to
 data\mc0-backup. Building again keeps the data folder and your settings.

@@ -5,7 +5,7 @@
   "schemaVersion": 1,
   "id": "warriors-orochi",
   "name": "Warriors Orochi (PS2)",
-  "version": "1.3.4",
+  "version": "1.4.0",
   "description": "Turns your own Warriors Orochi disc (PlayStation 2, USA) into a Windows program with widescreen and sharper graphics, using the WarriorsOrochi-PCPort project.",
   "notes": "Needs the USA disc (SLUS-21662) as an .iso, and a PC with an AVX2 processor (most since 2015) and a DirectX 11 graphics card. Start WarriorsOrochi.exe to play; open WarriorsOrochi-Setup.exe to change graphics, sound, controls or cheats. Keep the .iso where it is: the game reads it while you play. Saves are in data\\mc0 inside the game folder.",
   "tested": "2026-12-12",
@@ -27,9 +27,27 @@
       "variants": [
         { "label": "USA (SLUS-21662)", "sha256": "1c7a1ee34b56612593625ad327f38e3b955c850320b13cfaecada326f86df85e" }
       ]
+    },
+    {
+      // Optional: found next to the US disc. Its voices replace the English ones (jp_voices.py).
+      "id": "jpdisc",
+      "label": "Japanese disc for Japanese voices",
+      "description": "Your own Musou Orochi disc (PS2, Japan, SLPM-66721) as an .iso, in the same folder as the US disc. The voices come from it; text stays English.",
+      "match": ["*musou*.iso", "*.iso"],
+      "required": false,
+      "variants": [
+        { "label": "Japan (SLPM-66721)", "sha256": "80eb5026a77860a33f280d5a0712fcff50fa4ca52432ac63d00646534688fa99" }
+      ]
     }
   ],
   "settings": [
+    {
+      "key": "JAPANESE_VOICES",
+      "label": "Japanese voices",
+      "description": "Uses the Japanese voice acting when your Musou Orochi disc (Japan) is in the same folder as the US disc. Text stays English. Switching needs no rebuild.",
+      "type": "bool",
+      "default": "true"
+    },
     {
       "key": "ENGLISH_SETUP",
       "label": "English setup program",

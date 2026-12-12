@@ -13,7 +13,7 @@ DUMP_BUILD=$WORK/build-dump      # VU1 decode exporter, runs here (path also in 
 WIN_BUILD=$WORK/build-win        # the Windows programs
 DEST="Warriors Orochi"
 STAGE="$WORK/$DEST"
-TOTAL=7
+TOTAL=8
 
 LLVM_MINGW_DIR="${LLVM_MINGW_DIR:-/opt/llvm-mingw}"
 export LLVM_MINGW_DIR
@@ -34,7 +34,7 @@ info "Memory available: $MEM_MB MB; using $JOBS parallel jobs"
 # Untouched files keep their dates, so the compile after them redoes only what changed.
 # Raise the number in a key when its step's commands here change.
 SOURCE_KEY=$(stage_key source 1 "${RECIPE_COMMIT:-}" "${REPO_REF:-}" "$DIRECT" "${ENGLISH_SETUP:-true}" \
-    @"$RECIPE/port_cmake.py" @"$RECIPE/port_sources.py" @"$RECIPE/english.py" @"$RECIPE/utf8.manifest")
+    @"$RECIPE/port_cmake.py" @"$RECIPE/port_sources.py" @"$RECIPE/english.py" @"$RECIPE/utf8.manifest" @"$RECIPE/disc_overlay.py")
 toolchain_commit() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["ps2recomp_commit"])' "$SRC/config/toolchain.json"; }
 
 step 1 $TOTAL "Getting the port's source"
@@ -60,6 +60,7 @@ import sys; sys.path.insert(0, 'tools')
 import workflow; workflow.apply_runtime_patches()"
     python3 -I "$RECIPE/port_cmake.py" "$SRC"
     python3 -I "$RECIPE/port_sources.py" "$SRC"
+    python3 -I "$RECIPE/disc_overlay.py" "$SRC"
     if [[ "${ENGLISH_SETUP:-true}" == "true" ]]; then
         python3 -I "$RECIPE/english.py" "$SRC"
     fi
@@ -188,5 +189,38 @@ if host:
     path.write_text('\n'.join(lines) + '\n', encoding='utf8')
 PY
 rm -rf "$STAGE"
+
+step 8 $TOTAL "Japanese voices"
+# A mod made from the player's own Japanese disc, read by the game through mods/disc-overlay.txt (see
+# disc_overlay.py). Switching it on or off only rewrites that list: the game isn't built again.
+MODS="$OUT/$DEST/mods"
+JP_VOICES="$MODS/japanese-voices"
+if [[ "${JAPANESE_VOICES:-true}" != "true" ]]; then
+    rm -f "$MODS/disc-overlay.txt"
+    info "Japanese voices are off (the setting). The game uses the English voices."
+elif [[ -z "${INPUT_JPDISC:-}" ]]; then
+    rm -f "$MODS/disc-overlay.txt"
+    info "For Japanese voices, put your Japanese disc (Musou Orochi, SLPM-66721) as an .iso next to the US one."
+else
+    JP_VOICES_KEY=$(stage_key jp-voices 1 "${INPUT_DISC_SHA1:-}" "${INPUT_JPDISC_SHA1:-}" @"$RECIPE/jp_voices.py")
+    mod_files() { sed -n 's/^[0-9]* [0-9]* "\(.*\)".*/\1/p' "$JP_VOICES/overlay.txt"; }
+    mod_complete() {
+        [[ -f "$JP_VOICES/overlay.txt" && "$(cat "$JP_VOICES/.made-from" 2>/dev/null)" == "$JP_VOICES_KEY" ]] || return 1
+        local f; while read -r f; do [[ -f "$MODS/$f" ]] || return 1; done < <(mod_files)
+    }
+    if mod_complete; then
+        info "The Japanese voices are already made from your discs: kept"
+    else
+        rm -f "$JP_VOICES/.made-from"
+        python3 -I "$RECIPE/jp_voices.py" "$INPUT_DISC" "$INPUT_JPDISC" "$JP_VOICES"
+        printf '%s' "$JP_VOICES_KEY" > "$JP_VOICES/.made-from"
+    fi
+    { echo "# Disc sectors the game reads from mod files instead of the disc. Written by the recipe on every build."
+      cat "$JP_VOICES/overlay.txt"; } > "$MODS/disc-overlay.txt"
+    # Reported as built, so an update check finds a deleted list or mod file and runs this step again.
+    echo "##published $DEST/mods/disc-overlay.txt" >&2
+    mod_files | while read -r f; do echo "##published $DEST/mods/$f" >&2; done
+    info "Japanese voices are on (the ending video still has the English ones)."
+fi
 info "Play with WarriorsOrochi.exe in \"$DEST\"."
 done_ok

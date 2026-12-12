@@ -14,8 +14,8 @@ permissions:
 env:
   # The Recomp Cook release that goes into the package. Change both together, deliberately:
   # https://github.com/pkiesshauer/recomp-cook/releases lists each version's SHA-256.
-  APP_VERSION: "0.6.2"
-  APP_SHA256: "0b2387ece28a05c06d52bd66047a1ba707fff9cf521e37b63f4fb9e58bb593e4"
+  APP_VERSION: "0.6.3"
+  APP_SHA256: "f944dc23d7e2ffdedeed708fc0dec093126c50c3be4df9d7b3b3f5e72475700c"
   GAME_FOLDER: 'Warriors Orochi'
 
 jobs:
@@ -47,6 +47,15 @@ jobs:
           $json = Get-Content game/recipe/recipe.json -Raw
           $version = [regex]::Match($json, '"version"\s*:\s*"([^"]+)"').Groups[1].Value
           if ("v$version" -ne '${{ github.ref_name }}') { throw "recipe.json says $version, the tag says ${{ github.ref_name }}" }
+      - name: Read this version's update notes from CHANGELOG.md
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: powershell
+        run: |
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          $log = Get-Content game/CHANGELOG.md -Raw
+          $m = [regex]::Match($log, "(?ms)^## $([regex]::Escape($version))[ \t]*\r?\n(.*?)(?=^## |\z)")
+          if (-not $m.Success -or -not $m.Groups[1].Value.Trim()) { throw "CHANGELOG.md has no notes for ${version}: add a '## $version' section" }
+          Set-Content changes.md $m.Groups[1].Value.Trim() -Encoding utf8
       - name: Make the Quiver package
         shell: powershell
         run: |
@@ -63,10 +72,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $zip = (Get-ChildItem out -Filter *.zip).FullName
-          $notes = @"
-          Recipe ${{ github.ref_name }} with Recomp Cook $env:APP_VERSION (https://github.com/pkiesshauer/recomp-cook/releases/tag/v$env:APP_VERSION).
-
-          Built by GitHub Actions from commit ${{ github.sha }}. No game files are included: you need your own disc as an .iso.
-          "@
-          gh release create '${{ github.ref_name }}' $zip --repo '${{ github.repository }}' --title "Warriors Orochi recipe ${{ github.ref_name }}" --notes $notes
+          $changes = Get-Content changes.md -Raw
+          $notes = "$changes`n`n---`n`nRecipe ${{ github.ref_name }} with Recomp Cook $env:APP_VERSION (https://github.com/pkiesshauer/recomp-cook/releases/tag/v$env:APP_VERSION). " +
+                   "Built by GitHub Actions from commit ${{ github.sha }}. No game files are included: you need your own disc as an .iso. " +
+                   "Every version's changes: CHANGELOG.md."
+          Set-Content notes.md $notes -Encoding utf8
+          gh release create '${{ github.ref_name }}' $zip --repo '${{ github.repository }}' --title "Warriors Orochi recipe ${{ github.ref_name }}" --notes-file notes.md
           if ($LASTEXITCODE -ne 0) { throw 'Creating the release failed' }
