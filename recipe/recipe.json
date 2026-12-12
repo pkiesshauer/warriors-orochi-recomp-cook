@@ -5,7 +5,7 @@
   "schemaVersion": 1,
   "id": "warriors-orochi",
   "name": "Warriors Orochi (PS2)",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "Turns your own Warriors Orochi disc (PlayStation 2, USA) into a Windows program with widescreen and sharper graphics, using the WarriorsOrochi-PCPort project.",
   "notes": "Needs the USA disc (SLUS-21662) as an .iso, and a PC with an AVX2 processor (most since 2015) and a DirectX 11 graphics card. Start WarriorsOrochi.exe to play; open WarriorsOrochi-Setup.exe to change graphics, sound, controls or cheats. Keep the .iso where it is: the game reads it while you play. Saves are in data\\mc0 inside the game folder.",
   "tested": "2026-12-12",
@@ -44,6 +44,28 @@
       ]
     }
   ],
+  // For Recomp Cook's overview of what Run will do. Must match the stage keys in build.sh:
+  // "compile" = its source, translate and vu stages (plus the toolchain file), "jp-voices" = its step 8.
+  "steps": [
+    {
+      "id": "compile",
+      "label": "Compile the game",
+      "time": "5–15 minutes",
+      "inBuildFiles": true,
+      "dependsOn": [
+        "recipe.json source", "setting REPO_REF", "setting ENGLISH_SETUP", "input disc",
+        "port_cmake.py", "port_sources.py", "english.py", "utf8.manifest", "disc_overlay.py", "vu_images.py", "llvm-mingw.cmake"
+      ]
+    },
+    {
+      "id": "jp-voices",
+      "label": "Make the Japanese voice mod",
+      "time": "about a minute",
+      "when": { "JAPANESE_VOICES": "true" },
+      "dependsOn": ["jp_voices.py", "input disc", "input jpdisc"]
+    }
+  ],
+  "quickTime": "about 30 seconds",
   "settings": [
     {
       "key": "JAPANESE_VOICES",

@@ -2,6 +2,11 @@
 
 Each section is one release; the newest is at the top. A release's text on GitHub is its section here.
 
+## 1.4.3
+
+- Tells Recomp Cook which changes need the game compiled again and which only take a quick build, for its new overview of what Run will do.
+- Needs Recomp Cook 0.9.0. Nothing about the game changes: building this update takes about 30 seconds.
+
 ## 1.4.2
 
 - **The Japanese disc has its own field.** When **Japanese voices** is ticked, a row **Japanese disc image** appears under Files and folders, with its own **Browse…** button. The disc can be in any folder now. **Run** waits until it is chosen and recognized.
