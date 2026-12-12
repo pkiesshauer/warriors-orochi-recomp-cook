@@ -30,29 +30,50 @@ MAX_JOBS=$((MEM_MB / 1536))
 info "Memory available: $MEM_MB MB; using $JOBS parallel jobs"
 (( MEM_MB >= 3500 )) || warn "Only $MEM_MB MB of memory is free. If the build fails, close other programs and try again."
 
-step 1 $TOTAL "Downloading the port's source"
-fetch_source
-PS2RECOMP_COMMIT=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["ps2recomp_commit"])' "$SRC/config/toolchain.json")
-[[ "$PS2RECOMP_COMMIT" =~ ^[0-9a-f]{40}$ ]] || fail "The port doesn't name a valid PS2Recomp version."
-[[ -d "$PS2RECOMP_CACHE" ]] || { git clone --quiet --bare "$PS2RECOMP_REPO" "$PS2RECOMP_CACHE.tmp"; mv "$PS2RECOMP_CACHE.tmp" "$PS2RECOMP_CACHE"; }
-git -C "$PS2RECOMP_CACHE" cat-file -e "$PS2RECOMP_COMMIT^{commit}" 2>/dev/null \
-    || git -C "$PS2RECOMP_CACHE" fetch --quiet origin "$PS2RECOMP_COMMIT"
-mkdir -p "$SRC/vendor" "$SRC/local" "$SRC/logs" "$SRC/relatorios"
-rm -rf "$SRC/vendor/PS2Recomp"
-git clone --quiet --no-checkout "$PS2RECOMP_CACHE" "$SRC/vendor/PS2Recomp"
-git -C "$SRC/vendor/PS2Recomp" -c advice.detachedHead=false checkout --quiet "$PS2RECOMP_COMMIT"
+# Each stage below runs only when something it depends on changed since the last good build (lib.sh's stage_*).
+# Untouched files keep their dates, so the compile after them redoes only what changed.
+# Raise the number in a key when its step's commands here change.
+SOURCE_KEY=$(stage_key source 1 "${RECIPE_COMMIT:-}" "${REPO_REF:-}" "$DIRECT" "${ENGLISH_SETUP:-true}" \
+    @"$RECIPE/port_cmake.py" @"$RECIPE/port_sources.py" @"$RECIPE/english.py" @"$RECIPE/utf8.manifest")
+toolchain_commit() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["ps2recomp_commit"])' "$SRC/config/toolchain.json"; }
+
+step 1 $TOTAL "Getting the port's source"
+if stage_fresh source "$SOURCE_KEY" && [[ -d "$SRC/.git" && -d "$SRC/vendor/PS2Recomp/.git" ]]; then
+    info "The port's source and this recipe's changes to it are as in the last build: kept"
+    echo "##source $(git -C "$SRC" rev-parse HEAD)" >&2
+    PS2RECOMP_COMMIT=$(toolchain_commit)
+else
+    stage_start source; stage_start translate; stage_start vu # a fresh checkout has no translation in it
+    fetch_source
+    PS2RECOMP_COMMIT=$(toolchain_commit)
+    [[ "$PS2RECOMP_COMMIT" =~ ^[0-9a-f]{40}$ ]] || fail "The port doesn't name a valid PS2Recomp version."
+    [[ -d "$PS2RECOMP_CACHE" ]] || { git clone --quiet --bare "$PS2RECOMP_REPO" "$PS2RECOMP_CACHE.tmp"; mv "$PS2RECOMP_CACHE.tmp" "$PS2RECOMP_CACHE"; }
+    git -C "$PS2RECOMP_CACHE" cat-file -e "$PS2RECOMP_COMMIT^{commit}" 2>/dev/null \
+        || git -C "$PS2RECOMP_CACHE" fetch --quiet origin "$PS2RECOMP_COMMIT"
+    mkdir -p "$SRC/vendor" "$SRC/local" "$SRC/logs" "$SRC/relatorios"
+    rm -rf "$SRC/vendor/PS2Recomp"
+    git clone --quiet --no-checkout "$PS2RECOMP_CACHE" "$SRC/vendor/PS2Recomp"
+    git -C "$SRC/vendor/PS2Recomp" -c advice.detachedHead=false checkout --quiet "$PS2RECOMP_COMMIT"
+    cd "$SRC"
+    python3 -I -c "
+import sys; sys.path.insert(0, 'tools')
+import workflow; workflow.apply_runtime_patches()"
+    python3 -I "$RECIPE/port_cmake.py" "$SRC"
+    python3 -I "$RECIPE/port_sources.py" "$SRC"
+    if [[ "${ENGLISH_SETUP:-true}" == "true" ]]; then
+        python3 -I "$RECIPE/english.py" "$SRC"
+    fi
+    if [[ -n "$DIRECT" ]]; then
+        # The scripts expect the disc beside the port's folder under this exact name. Links need admin rights
+        # on Windows, and a copy takes 2.5 GB: point the scripts at the disc instead.
+        sed -i -E "s#(ROOT|PORT\.parent)/'Warriors Orochi \(USA\)\.iso'#Path(__import__('os').environ['INPUT_DISC'])#" tools/inspect_game.py tools/analyze_overlay.py
+    fi
+    stage_done source "$SOURCE_KEY"
+fi
 info "PS2Recomp $PS2RECOMP_COMMIT"
 
 step 2 $TOTAL "Building the recompiler"
 cd "$SRC"
-python3 -I -c "
-import sys; sys.path.insert(0, 'tools')
-import workflow; workflow.apply_runtime_patches()"
-python3 -I "$RECIPE/port_cmake.py" "$SRC"
-python3 -I "$RECIPE/port_sources.py" "$SRC"
-if [[ "${ENGLISH_SETUP:-true}" == "true" ]]; then
-    python3 -I "$RECIPE/english.py" "$SRC"
-fi
 CC=$HOST_CC CXX=$HOST_CXX cmake -S vendor/PS2Recomp -B "$HOST_TOOLS" -G Ninja -DCMAKE_BUILD_TYPE=Release \
     -DPS2X_BUILD_TEST=OFF -DPS2X_BUILD_STUDIO=OFF -DPS2X_ENABLE_DEBUG_UI=OFF -DPS2X_BUILD_RUNTIME=OFF -Wno-dev "${HOST_LINK[@]}"
 cmake --build "$HOST_TOOLS" --target ps2_analyzer ps2_recomp --parallel "$JOBS"
@@ -62,27 +83,36 @@ cp "$HOST_TOOLS/ps2xRecomp/ps2_recomp$EXE" build-tools/ps2xRecomp/Release/ps2_re
 cp "$HOST_TOOLS/ps2xAnalyzer/ps2_analyzer$EXE" build-tools/ps2xAnalyzer/Release/ps2_analyzer.exe
 
 step 3 $TOTAL "Recompiling your game"
-# The scripts expect the disc beside the port's folder under this exact name.
-if [[ -n "$DIRECT" ]]; then
-    # Links need admin rights on Windows, and a copy takes 2.5 GB: point the script at the disc instead.
-    sed -i -E "s#(ROOT|PORT\.parent)/'Warriors Orochi \(USA\)\.iso'#Path(__import__('os').environ['INPUT_DISC'])#" tools/inspect_game.py tools/analyze_overlay.py
+# The scripts expect the disc beside the port's folder under this exact name (without Docker see step 1).
+[[ -n "$DIRECT" ]] || ln -sfn "$DISC" "$(dirname "$SRC")/Warriors Orochi (USA).iso"
+TRANSLATE_KEY=$(stage_key translate 1 "$SOURCE_KEY" "${INPUT_DISC_SHA1:-$(input_variant disc)}")
+if stage_fresh translate "$TRANSLATE_KEY" && [[ -d generated ]]; then
+    info "The recompiler and your disc are as in the last build: the translated code is kept"
 else
-    ln -sfn "$DISC" "$(dirname "$SRC")/Warriors Orochi (USA).iso"
-fi
-python3 -I -c "
+    stage_start translate; stage_start vu
+    python3 -I -c "
 import sys; sys.path.insert(0, 'tools')
 import inspect_game; inspect_game.main()" >/dev/null || fail "This disc image isn't the unmodified Warriors Orochi (USA, SLUS-21662)."
-python3 tools/workflow.py analyze
-python3 tools/workflow.py generate
-python3 -I -c "
+    python3 tools/workflow.py analyze
+    python3 tools/workflow.py generate
+    python3 -I -c "
 import sys; sys.path.insert(0, 'tools')
 import generate_supplemental, apply_game_patches
 generate_supplemental.ensure(); apply_game_patches.ensure()"
+    stage_done translate "$TRANSLATE_KEY"
+fi
 info "$(find generated -name '*.cpp' | wc -l) source files generated"
 
 step 4 $TOTAL "Preparing the fast 3D code"
 # Without these, every battle runs on an interpreter at about 3 fps.
-python3 -I "$RECIPE/vu_images.py" "$SRC"
+VU_KEY=$(stage_key vu 1 "$TRANSLATE_KEY" @"$RECIPE/vu_images.py")
+if stage_fresh vu "$VU_KEY"; then
+    info "The fast 3D programs are as in the last build: kept"
+else
+    stage_start vu
+    python3 -I "$RECIPE/vu_images.py" "$SRC"
+    stage_done vu "$VU_KEY"
+fi
 if [[ -z "$DIRECT" ]]; then # on Windows the main build makes and runs it
 CC=clang CXX=clang++ cmake -S vendor/PS2Recomp -B "$DUMP_BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_CXX_FLAGS=-msse4.2 -DPS2X_BUILD_TEST=OFF -DPS2X_BUILD_STUDIO=OFF -DPS2X_BUILD_RUNTIME=ON \

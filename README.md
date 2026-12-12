@@ -15,7 +15,8 @@ A [Recomp Cook](https://github.com/pkiesshauer/recomp-cook) recipe that turns yo
 
 1. In Quiver, add this repository as an app from GitHub: `pkiesshauer/warriors-orochi-recomp-cook`.
 2. Press **Play** and choose your `.iso`.
-3. The first build takes 10 to 20 minutes. Afterwards Recomp Cook asks whether to keep the build files (the next build is faster) or delete them (you get the space back).
+3. The first build takes 10 to 20 minutes. Afterwards Recomp Cook asks whether to keep the build files or delete them (you get the space back). You can also tick **Open the game's settings before it starts** to set graphics, sound and controls first.
+4. After an update, Quiver runs Recomp Cook again at the next **Play**. With the build files kept, it builds only what changed: often nothing, so the game starts after a short check, otherwise usually a few minutes. With them deleted, it builds everything again, like the first time.
 
 The game's settings (window size, graphics, sound) appear in Quiver's **Settings** tab.
 
@@ -44,7 +45,7 @@ Start the game with `WarriorsOrochi.exe`. `WarriorsOrochi-Setup.exe` changes gra
 
 The release zip holds `RecompCook.exe`, the packed recipe and a `recomplauncher.json` that runs the build as Quiver's setup step.
 
-Releases are made by GitHub Actions (`.github/workflows/release.yml`) when a tag like `v1.3.1` is pushed: it takes the Recomp Cook release named at the top of that file, checks its SHA-256, and packs it with this recipe. The tag must match `version` in `recipe.json`. Every release makes players' Quiver build the game again, so changes to this README alone don't get one.
+Releases are made by GitHub Actions (`.github/workflows/release.yml`) when a tag like `v1.3.1` is pushed: it takes the Recomp Cook release named at the top of that file, checks its SHA-256, and packs it with this recipe. The tag must match `version` in `recipe.json`. Since v1.3.3, a release that changes nothing the build uses (only the version, for example) starts the game after a short check, for players who kept their build files.
 
 ## About Recomp Cook
 
