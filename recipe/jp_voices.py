@@ -1,13 +1,13 @@
 # Makes the "Japanese voices" mod from the player's own discs (US Warriors Orochi + Japanese Musou Orochi):
 #   python3 -I jp_voices.py <US iso> <JP iso> <game folder>/mods/japanese-voices
-# It copies the Japanese voice clips, their table, and the Japanese sound of five videos, and writes
+# It copies the Japanese voice clips, their table, the battle voices, and the Japanese sound of five videos, and writes
 # overlay.txt: which US disc sectors the game should read from these files instead (see disc_overlay.py).
 # Both discs are only read. Nothing here is from either disc; how it works: docs/orochi-jp-voices.md.
 import json, os, pathlib, struct, sys
 
 SECTOR = 2048
 MAGIC = 0x00033B59
-VERSION = 1  # raise when the files made here change
+VERSION = 2  # raise when the files made here change
 
 
 def iso_files(f):
@@ -90,6 +90,22 @@ def main(us_path, jp_path, out_dir):
         print('Copying the voice table', flush=True)
         copy(jp, (j['BNS'] + jbns[118][0]) * SECTOR, out / 'voice-table.bin', table)
         add(u['BNS'] + ubns[119][0], table, 'voice-table.bin')
+
+        # Battle voices (officers' shouts and battle lines): the sound banks, BNS entry 117 on the US disc and
+        # 116 on the Japanese one (409 bank headers, the same size), then their sound data in the next entry.
+        # Both entries are swapped whole; the Japanese sound data is a little smaller, so it fits.
+        banks = 866304
+        if ubns[117][1] != banks or jbns[116][1] != banks or jbns[117][1] > ubns[118][1]:
+            sys.exit('The battle sound banks are laid out differently than expected.')
+        for f, lbn in ((us, u['BNS'] + ubns[117][0]), (jp, j['BNS'] + jbns[116][0])):
+            f.seek(lbn * SECTOR)
+            if f.read(banks).count(b'IECSsreV') != 409:
+                sys.exit('The battle sound banks are laid out differently than expected.')
+        print('Copying the battle voices (%d MB)' % (jbns[117][1] >> 20), flush=True)
+        copy(jp, (j['BNS'] + jbns[116][0]) * SECTOR, out / 'battle-banks.bin', banks)
+        add(u['BNS'] + ubns[117][0], banks, 'battle-banks.bin')
+        copy(jp, (j['BNS'] + jbns[117][0]) * SECTOR, out / 'battle-sounds.bin', jbns[117][1])
+        add(u['BNS'] + ubns[118][0], jbns[117][1], 'battle-sounds.bin')
 
         # Sizes that grew: ANS's table of contents (entry 38) and the disc's directory record for LINKDATA.ANS.
         us.seek(u['ANS'] * SECTOR)

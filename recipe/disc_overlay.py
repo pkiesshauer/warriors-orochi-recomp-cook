@@ -4,6 +4,10 @@
 #
 # mods/disc-overlay.txt, one range per line ('#' starts a comment):
 #   <first sector> <sector count> "<file, relative to mods/>" [<byte offset in that file>]
+# A mod can be switched by a game setting, so a launcher can turn it on and off without a build:
+#   settings "<key=value file, relative to mods/>"   read once, before the lines that use it
+#   [when <key>]    the ranges after it are skipped when that key is off, 0 or false
+#   [always]        the ranges after it always apply again
 # RECOMP_DISC_OVERLAY_TRACE=1 logs each read served from a mod file. Later lines win where ranges overlap. A file shorter than its range reads as zeros past its end.
 import pathlib, sys
 
@@ -75,11 +79,56 @@ namespace recomp_mods
             auto *loaded = new DiscOverlay;
             const auto list = discOverlayList();
             std::ifstream in(list);
-            std::string line;
+            std::string line, when;
+            std::vector<std::pair<std::string, std::string>> settings;
+            size_t skipped = 0;
+            auto trim = [](std::string s)
+            {
+                const auto a = s.find_first_not_of(" \t\r"), b = s.find_last_not_of(" \t\r");
+                return a == std::string::npos ? std::string() : s.substr(a, b - a + 1);
+            };
+            auto isOff = [&](const std::string &key)
+            {
+                for (const auto &[k, v] : settings)
+                    if (k == key)
+                        return v == "off" || v == "0" || v == "false";
+                return false; // not set: on
+            };
             while (std::getline(in, line))
             {
+                line = trim(line);
                 if (line.empty() || line[0] == '#')
                     continue;
+                if (line.rfind("settings ", 0) == 0)
+                {
+                    std::istringstream name(line.substr(9));
+                    std::string file;
+                    name >> std::quoted(file);
+                    std::ifstream values(list.parent_path() / utf8Path(file));
+                    std::string entry;
+                    while (std::getline(values, entry))
+                    {
+                        const auto eq = entry.find('=');
+                        if (eq != std::string::npos)
+                            settings.emplace_back(trim(entry.substr(0, eq)), trim(entry.substr(eq + 1)));
+                    }
+                    continue;
+                }
+                if (line == "[always]")
+                {
+                    when.clear();
+                    continue;
+                }
+                if (line.rfind("[when ", 0) == 0 && line.back() == ']')
+                {
+                    when = trim(line.substr(6, line.size() - 7));
+                    continue;
+                }
+                if (!when.empty() && isOff(when))
+                {
+                    ++skipped;
+                    continue;
+                }
                 std::istringstream fields(line);
                 uint64_t sector = 0, count = 0, offset = 0;
                 std::string file;
@@ -97,6 +146,8 @@ namespace recomp_mods
                 loaded->ranges.push_back(std::move(range));
             }
             loaded->trace = std::getenv("RECOMP_DISC_OVERLAY_TRACE") != nullptr;
+            if (skipped)
+                std::fprintf(stderr, "[mods] disc overlay: %zu ranges switched off by a setting\n", skipped);
             if (!loaded->ranges.empty())
                 std::fprintf(stderr, "[mods] disc overlay: %zu ranges from %s\n", loaded->ranges.size(), reinterpret_cast<const char *>(list.u8string().c_str()));
             std::fflush(stderr);

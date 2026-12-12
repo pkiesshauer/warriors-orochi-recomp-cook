@@ -192,7 +192,8 @@ rm -rf "$STAGE"
 
 step 8 $TOTAL "Japanese voices"
 # A mod made from the player's own Japanese disc, read by the game through mods/disc-overlay.txt (see
-# disc_overlay.py). Switching it on or off only rewrites that list: the game isn't built again.
+# disc_overlay.py). The game setting japanese_voices (Quiver: Sound > Japanese Voices) switches it at start;
+# the recipe setting JAPANESE_VOICES decides whether the mod is set up at all.
 MODS="$OUT/$DEST/mods"
 JP_VOICES="$MODS/japanese-voices"
 if [[ "${JAPANESE_VOICES:-true}" != "true" ]]; then
@@ -215,12 +216,16 @@ else
         python3 -I "$RECIPE/jp_voices.py" "$INPUT_DISC" "$INPUT_JPDISC" "$JP_VOICES"
         printf '%s' "$JP_VOICES_KEY" > "$JP_VOICES/.made-from"
     fi
+    # The game skips the ranges after [when japanese_voices] when orochi-settings.ini (which Quiver's
+    # settings write) has japanese_voices=off, so switching needs no build.
     { echo "# Disc sectors the game reads from mod files instead of the disc. Written by the recipe on every build."
+      echo 'settings "../orochi-settings.ini"'
+      echo "[when japanese_voices]"
       cat "$JP_VOICES/overlay.txt"; } > "$MODS/disc-overlay.txt"
     # Reported as built, so an update check finds a deleted list or mod file and runs this step again.
     echo "##published $DEST/mods/disc-overlay.txt" >&2
     mod_files | while read -r f; do echo "##published $DEST/mods/$f" >&2; done
-    info "Japanese voices are on (the ending video still has the English ones)."
+    info "Japanese voices are ready. Switch them in Quiver: Settings > Sound > Japanese Voices (the ending video keeps the English ones)."
 fi
 info "Play with WarriorsOrochi.exe in \"$DEST\"."
 done_ok

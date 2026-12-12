@@ -2,6 +2,15 @@
 
 Each section is one release; the newest is at the top. A release's text on GitHub is its section here.
 
+## 1.4.1
+
+- **Battle voices are Japanese too.** In 1.4.0 the officers' shouts and battle lines stayed English. They are in the game's battle sound banks, which the mod now also takes from your Japanese disc (about 28 MB more).
+- **Switch in Quiver:** Settings > Sound > Japanese Voices, On or Off. It applies the next time the game starts, with no build. Without Quiver: put `japanese_voices=off` in `orochi-settings.ini` in the game folder.
+- **Updates in Recomp Cook.** Recomp Cook now checks this repository for new versions when it starts and shows an **Update** button: it downloads the new recipe and, when needed, a new Recomp Cook, which replaces itself. No Quiver needed. This works from this version on; to get here, download this release once by hand.
+- Switching the Japanese voices in Recomp Cook: untick or tick **Japanese voices** and click **Run** (about 30 seconds, nothing is compiled).
+- Needs Recomp Cook 0.7.0, which is included in the release package.
+- This update changes the port's code, so the first build after it compiles the game once more (about 5–15 minutes). The mod is made again from your discs in the same run.
+
 ## 1.4.0
 
 - **Japanese voices (optional).** Put your own Japanese disc (Musou Orochi, PS2, SLPM-66721) as an .iso in the same folder as the US disc. The game then plays the original Japanese voice acting, while all text and subtitles stay English.
