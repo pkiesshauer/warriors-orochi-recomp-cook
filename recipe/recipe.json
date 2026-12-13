@@ -5,7 +5,7 @@
   "schemaVersion": 1,
   "id": "warriors-orochi",
   "name": "Warriors Orochi (PS2)",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Turns your own Warriors Orochi disc (PlayStation 2, USA) into a Windows program with widescreen and sharper graphics, using the WarriorsOrochi-PCPort project.",
   "notes": "Needs the USA disc (SLUS-21662) as an .iso, and a PC with an AVX2 processor (most since 2015) and a DirectX 11 graphics card. Start WarriorsOrochi.exe to play; open WarriorsOrochi-Setup.exe to change graphics, sound, controls, cheats or mods. Keep the .iso where it is: the game reads it while you play. Saves are in data\\mc0 inside the game folder.",
   "tested": "2026-12-12",

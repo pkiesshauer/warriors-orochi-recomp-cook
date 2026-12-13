@@ -226,4 +226,14 @@ patch('vendor/PS2Recomp/ps2xIOP/src/emulator/imports/iop_cdvd.cpp',
       '                recomp_mods::applyDiscOverlay(lsn, bytes.data(), bytes.size());\n'
       '            if (!read || !memory.writeRam(destination, bytes.data(), bytes.size()))\n',
       'recomp_disc_overlay.h')
+# The port's own file lookup (sceCdSearchFile), which reads the disc's directory: a mod that replaces a file with a
+# bigger one (the Japanese LINKDATA.ANS) also replaces its directory entry, so the game is told the new size.
+(src / 'src/recomp_disc_overlay.h').write_text(HEADER, encoding='utf-8')
+patch('src/native_cd.cpp',
+      '    return bool(iso.read(reinterpret_cast<char *>(out), static_cast<std::streamsize>(length)));\n',
+      '    const bool readOk = bool(iso.read(reinterpret_cast<char *>(out), static_cast<std::streamsize>(length)));\n'
+      '    if (readOk && offset % sectorSize == 0)\n'
+      '        recomp_mods::applyDiscOverlay(uint32_t(offset / sectorSize), out, length);\n'
+      '    return readOk;\n',
+      'recomp_disc_overlay.h')
 print('Disc overlay for mods added')

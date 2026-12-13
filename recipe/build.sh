@@ -228,7 +228,7 @@ step 8 $TOTAL "Japanese voices"
 MODS="$OUT/$DEST/mods"
 JP_VOICES="$MODS/japanese-voices"
 mkdir -p "$MODS"
-JP_ABOUT="The voice acting from your Musou Orochi disc (Japan). Text stays English; the ending video keeps the English voices."
+JP_ABOUT="The voice acting from your Musou Orochi disc (Japan): its LINKDATA.ANS, read in place of the US one. Text stays English."
 mods_list() { # the Mods tab's list; $1 = why the mod isn't made, or empty when it is
     echo "# The setup program's Mods tab (WarriorsOrochi-Setup.exe). Written by the recipe on every build."
     echo "[japanese_voices]"
@@ -241,7 +241,7 @@ mods_list() { # the Mods tab's list; $1 = why the mod isn't made, or empty when 
 }
 if [[ "${JAPANESE_VOICES:-true}" != "true" ]]; then
     rm -f "$MODS/disc-overlay.txt"
-    mods_list "Japanese voices aren't made. In Recomp Cook, tick \"Japanese voice mod\", choose your Musou Orochi disc (Japan) and Run." > "$MODS/mods.txt"
+    mods_list "Japanese voices aren't made. In Recomp Cook, tick \"Japanese voice mod\", choose your Musou Orochi disc (Japan) and Run. In Quiver, choose the disc when Recomp Cook asks during the next update." > "$MODS/mods.txt"
     info "The Japanese voice mod is off (the setting). The game uses the English voices."
 elif [[ -z "${INPUT_JPDISC:-}" ]]; then
     rm -f "$MODS/disc-overlay.txt"

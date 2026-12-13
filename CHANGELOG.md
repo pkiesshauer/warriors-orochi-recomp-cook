@@ -2,6 +2,13 @@
 
 Each section is one release; the newest is at the top. A release's text on GitHub is its section here.
 
+## 1.5.1
+
+- **The Japanese voice mod is now only the Japanese disc's voice file.** `mods\japanese-voices` holds its `LINKDATA.ANS`, which the game reads in place of the US one, and nothing else. The battle sound banks and the five videos are no longer swapped, so they're as on the US disc. The game is also told the Japanese file's size.
+- **Japanese voices in Quiver.** Quiver's build now asks for your Musou Orochi disc (Japan) in a small Recomp Cook window. It's filled in when the disc is next to the US disc. Choose it, or **Skip** (you're asked again with the next update). The choice is kept, so later updates don't switch the voices off again.
+- **Recomp Cook:** when **Put the result in** is the game folder itself (`…\Warriors Orochi`), Recomp Cook now offers to use the folder above. Before, it built a second copy inside it that Quiver never starts.
+- Ships Recomp Cook 0.10.0. This update compiles the game once (5–15 minutes), because the disc reading changed, and remakes the voice mod.
+
 ## 1.5.0
 
 - **Mods tab in the setup program.** `WarriorsOrochi-Setup.exe` has a new **Mods** tab. Its **Voices** row switches between **Japanese** and **English**, and applies the next time the game starts, with no build. All game settings are now in the setup program: graphics, renderer, sound, controls, cheats and mods.

@@ -36,7 +36,7 @@ The game's settings (window size, graphics, sound) appear in Quiver's **Settings
 To hear the original Japanese voice acting while keeping English text and subtitles, tick **Japanese voice mod** in Recomp Cook and choose your own **Musou Orochi** disc (PS2, Japan, SLPM-66721, as an `.iso`) in the **Japanese disc image** row that appears, then click **Run**. If the disc is in the same folder as the US disc, the row fills in by itself; that is also how Quiver finds it. The voices are copied into `Warriors Orochi\mods\japanese-voices`. Neither disc is changed.
 
 - To switch between Japanese and English voices: open `WarriorsOrochi-Setup.exe` and use the **Mods** tab (Recomp Cook offers to open it after a build). It applies the next time the game starts, without building again.
-- The story dialogue and narration, the officers' shouts and battle lines, and the five story videos with speech are Japanese. The ending video keeps the English voices for now.
+- The mod is the Japanese disc's voice file, `LINKDATA.ANS`, read by the game in place of the US one. Nothing else is swapped.
 - Japanese lines are often longer than the English ones; the subtitles keep the English timing.
 
 ## What's in here
@@ -51,7 +51,7 @@ To hear the original Japanese voice acting while keeping English text and subtit
 | `port_sources.py`, `port_cmake.py`, `llvm-mingw.cmake` | Let the port, which upstream builds with Visual Studio, build with the free llvm-mingw compiler |
 | `vu_images.py` | Rebuilds the port's fast 3D programs from your disc. It holds only file offsets and checksums |
 | `disc_overlay.py` | Lets the game read parts of the disc from mod files in `mods\` instead, listed in `mods\disc-overlay.txt`; a game setting can switch each mod |
-| `jp_voices.py` | Makes the Japanese voices mod from your two discs. It holds only positions and sizes |
+| `jp_voices.py` | Makes the Japanese voices mod from your two discs: copies the Japanese `LINKDATA.ANS`. It holds only positions and sizes |
 | `english.py` | Translates the port's setup program from Portuguese |
 | `renderers.py` | Builds PCSX2's Direct3D 12, Vulkan and OpenGL renderers into the game beside Direct3D 11, and lets the setup program choose one |
 | `gfx_deps.py` | Fetches what those need, at the versions and checksums PCSX2 pins: DirectX-Headers, and shaderc for Vulkan (built by `build.sh`) |

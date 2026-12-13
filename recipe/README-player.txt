@@ -17,11 +17,13 @@ Game controllers connected to Windows work too.
 JAPANESE VOICES
 Tick Japanese voice mod in Recomp Cook and choose your own Japanese disc (Musou
 Orochi, SLPM-66721, as an .iso) in the row that appears, then Run. Text stays English.
-The parts it needs are copied to mods\japanese-voices.
-(In Quiver, put the Japanese .iso in the same folder as the US disc instead.)
+Its voice file (LINKDATA.ANS) is copied to mods\japanese-voices and read in
+place of the US one.
+In Quiver, Recomp Cook asks for the Japanese disc in a small window while the game
+is built (it's filled in when the disc is next to the US disc). Choose it, or Skip:
+you're asked again with the next update. Your choice is kept for later updates.
 To switch between Japanese and English voices, open WarriorsOrochi-Setup.exe and use
 the Mods tab. It applies the next time the game starts, without building again.
-The ending video keeps the English voices.
 
 RENDERERS
 WarriorsOrochi-Setup.exe > Graphics > Renderer: PCSX2 Direct3D 11 is the safe
