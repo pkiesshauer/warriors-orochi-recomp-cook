@@ -5,9 +5,9 @@
   "schemaVersion": 1,
   "id": "warriors-orochi",
   "name": "Warriors Orochi (PS2)",
-  "version": "1.4.4",
+  "version": "1.5.0",
   "description": "Turns your own Warriors Orochi disc (PlayStation 2, USA) into a Windows program with widescreen and sharper graphics, using the WarriorsOrochi-PCPort project.",
-  "notes": "Needs the USA disc (SLUS-21662) as an .iso, and a PC with an AVX2 processor (most since 2015) and a DirectX 11 graphics card. Start WarriorsOrochi.exe to play; open WarriorsOrochi-Setup.exe to change graphics, sound, controls or cheats. Keep the .iso where it is: the game reads it while you play. Saves are in data\\mc0 inside the game folder.",
+  "notes": "Needs the USA disc (SLUS-21662) as an .iso, and a PC with an AVX2 processor (most since 2015) and a DirectX 11 graphics card. Start WarriorsOrochi.exe to play; open WarriorsOrochi-Setup.exe to change graphics, sound, controls, cheats or mods. Keep the .iso where it is: the game reads it while you play. Saves are in data\\mc0 inside the game folder.",
   "tested": "2026-12-12",
   "source": {
     "repo": "https://github.com/Seugildinho/WarriorsOrochi-PCPort.git",
@@ -31,7 +31,7 @@
       ]
     },
     {
-      // Needed while "Japanese voices" is on; its voices replace the English ones (jp_voices.py).
+      // Needed while "Japanese voice mod" is on; its voices replace the English ones (jp_voices.py).
       // Left empty, it is looked for next to the US disc (that's also how Quiver finds it).
       "id": "jpdisc",
       "label": "Japanese disc image",
@@ -54,7 +54,7 @@
       "inBuildFiles": true,
       "dependsOn": [
         "recipe.json source", "setting REPO_REF", "setting ENGLISH_SETUP", "input disc",
-        "port_cmake.py", "port_sources.py", "english.py", "utf8.manifest", "disc_overlay.py", "vu_images.py", "llvm-mingw.cmake"
+        "port_cmake.py", "port_sources.py", "english.py", "utf8.manifest", "disc_overlay.py", "setup_mods.py", "renderers.py", "gfx_deps.py", "vu_images.py", "llvm-mingw.cmake"
       ]
     },
     {
@@ -69,8 +69,8 @@
   "settings": [
     {
       "key": "JAPANESE_VOICES",
-      "label": "Japanese voices",
-      "description": "Uses the Japanese voice acting from your own Musou Orochi disc (Japan), which you choose under Files and folders. Text stays English. Switching takes about 30 seconds: the game isn't compiled again.",
+      "label": "Japanese voice mod",
+      "description": "Makes a mod with the Japanese voice acting from your own Musou Orochi disc (Japan), which you choose under Files and folders. Text stays English. Switch between Japanese and English voices in WarriorsOrochi-Setup.exe, on the Mods tab: no Run needed.",
       "type": "bool",
       "default": "false"
     },

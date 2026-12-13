@@ -34,7 +34,7 @@ info "Memory available: $MEM_MB MB; using $JOBS parallel jobs"
 # Untouched files keep their dates, so the compile after them redoes only what changed.
 # Raise the number in a key when its step's commands here change.
 SOURCE_KEY=$(stage_key source 1 "${RECIPE_COMMIT:-}" "${REPO_REF:-}" "$DIRECT" "${ENGLISH_SETUP:-true}" \
-    @"$RECIPE/port_cmake.py" @"$RECIPE/port_sources.py" @"$RECIPE/english.py" @"$RECIPE/utf8.manifest" @"$RECIPE/disc_overlay.py")
+    @"$RECIPE/port_cmake.py" @"$RECIPE/port_sources.py" @"$RECIPE/english.py" @"$RECIPE/utf8.manifest" @"$RECIPE/disc_overlay.py" @"$RECIPE/setup_mods.py" @"$RECIPE/renderers.py")
 toolchain_commit() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["ps2recomp_commit"])' "$SRC/config/toolchain.json"; }
 
 step 1 $TOTAL "Getting the port's source"
@@ -64,6 +64,8 @@ import workflow; workflow.apply_runtime_patches()"
     if [[ "${ENGLISH_SETUP:-true}" == "true" ]]; then
         python3 -I "$RECIPE/english.py" "$SRC"
     fi
+    python3 -I "$RECIPE/setup_mods.py" "$SRC" # after english.py, which rewrites the setup from git
+    python3 -I "$RECIPE/renderers.py" "$SRC"
     if [[ -n "$DIRECT" ]]; then
         # The scripts expect the disc beside the port's folder under this exact name. Links need admin rights
         # on Windows, and a copy takes 2.5 GB: point the scripts at the disc instead.
@@ -123,12 +125,34 @@ cmake --build "$DUMP_BUILD" --target orochi_vu1_dump --parallel "$JOBS"
 fi
 
 step 5 $TOTAL "Compiling the game for Windows (this takes a few minutes)"
+# Direct3D 12 needs DirectX-Headers; Vulkan needs shaderc_shared.dll, which compiles its shaders while the game
+# runs. Both at the versions the port's PCSX2 pins, fetched and checked by gfx_deps.py; shaderc is built once.
+GFX=$WORK/gfx
+GFX_PINS="$SRC/thirdparty/pcsx2/.github/workflows/scripts"
+GFX_KEY=$(stage_key gfx 1 "$DIRECT" @"$RECIPE/gfx_deps.py" @"$RECIPE/llvm-mingw.cmake" \
+    @"$GFX_PINS/windows/build-dependencies.bat" @"$GFX_PINS/common/shaderc-changes.patch")
+if stage_fresh gfx "$GFX_KEY" && [[ -f "$GFX/shaderc_shared.dll" && -d "$GFX/src/DirectX-Headers" ]]; then
+    info "The Vulkan shader compiler and the Direct3D 12 headers are as in the last build: kept"
+else
+    stage_start gfx
+    rm -rf "$GFX/build-shaderc" "$GFX/shaderc_shared.dll"
+    python3 -I "$RECIPE/gfx_deps.py" "$SRC" "$GFX"
+    info "Building the Vulkan shader compiler (shaderc), once"
+    cmake -S "$GFX/src/shaderc" -B "$GFX/build-shaderc" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_TOOLCHAIN_FILE="$RECIPE/llvm-mingw.cmake" -DSHADERC_SKIP_TESTS=ON -DSHADERC_SKIP_EXAMPLES=ON \
+        -DSHADERC_SKIP_COPYRIGHT_CHECK=ON -DSHADERC_SKIP_INSTALL=ON "-DCMAKE_SHARED_LINKER_FLAGS=-static -s" \
+        -DPython3_EXECUTABLE="$(python3 -I -c 'import sys; print(sys.executable)')" -Wno-dev
+    cmake --build "$GFX/build-shaderc" --target shaderc_shared --parallel "$JOBS"
+    cp "$GFX/build-shaderc/libshaderc/libshaderc_shared.dll" "$GFX/shaderc_shared.dll"
+    stage_done gfx "$GFX_KEY"
+fi
 cmake -S vendor/PS2Recomp -B "$WIN_BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_TOOLCHAIN_FILE="$RECIPE/llvm-mingw.cmake" \
     -DPS2X_BUILD_TEST=OFF -DPS2X_BUILD_STUDIO=OFF -DPS2X_BUILD_RUNTIME=ON -DPS2X_ENABLE_DEBUG_UI=OFF \
     -DPS2X_ENABLE_FFMPEG=ON -DPS2X_ENABLE_AGRESSIVE_LOGS=OFF -DOROCHI_PCSX2_GS=ON \
     -DPS2X_ENABLE_RUNNER_UNITY_BUILD=ON -DPS2X_RUNNER_UNITY_BUILD_BATCH_SIZE=16 \
-    -DCMAKE_PROJECT_TOP_LEVEL_INCLUDES="$SRC/config/attach_game.cmake" -Wno-dev
+    -DCMAKE_PROJECT_TOP_LEVEL_INCLUDES="$SRC/config/attach_game.cmake" -Wno-dev \
+    -DOROCHI_DXHEADERS="$GFX/src/DirectX-Headers" -DOROCHI_SHADERC="$GFX/src/shaderc"
 cmake --build "$WIN_BUILD" --target ps2EntryRunner orochi_setup --parallel "$JOBS"
 TRANSLATED=$(grep -c '^void VU1TranslationAccess::program<' "$WIN_BUILD/vu1/generated/vu1_translated.cpp" || true)
 (( TRANSLATED > 0 )) || fail "The fast 3D code was not generated, so battles would be unplayably slow."
@@ -145,6 +169,7 @@ FFMPEG_SHA=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))[
 echo "$FFMPEG_SHA  $FFMPEG_ZIP" | sha256sum --quiet -c - || fail "The FFmpeg download doesn't match its checksum. Try again with Clean build ticked."
 cp "$BIN/WarriorsOrochi.exe" "$BIN/WarriorsOrochi-Setup.exe" "$BIN"/*.dll "$STAGE/"
 cp -r "$BIN/pcsx2-resources" "$STAGE/"
+cp "$GFX/shaderc_shared.dll" "$STAGE/" # for the Vulkan renderer
 # Ready-made shaders, so the first battle doesn't stutter while compiling them.
 python3 -I - "$SRC/assets/shader-cache-seed.zip" "$STAGE/shader-cache-seed" <<'PY'
 import sys, zipfile
@@ -156,6 +181,12 @@ PY
 # Texts go into docs/: launchers take loose files that a build changed for saves.
 mkdir -p "$STAGE/docs"
 cp "$SRC/LICENSE" "$SRC/NOTICES.md" "$STAGE/docs/"
+# shaderc_shared.dll is built from these; their licences go with it.
+mkdir -p "$STAGE/docs/shaderc-licenses"
+cp "$GFX/src/shaderc/LICENSE" "$STAGE/docs/shaderc-licenses/shaderc.txt"
+cp "$GFX/src/shaderc/third_party/glslang/LICENSE.txt" "$STAGE/docs/shaderc-licenses/glslang.txt"
+cp "$GFX/src/shaderc/third_party/spirv-tools/LICENSE" "$STAGE/docs/shaderc-licenses/spirv-tools.txt"
+cp "$GFX/src/shaderc/third_party/spirv-headers/LICENSE" "$STAGE/docs/shaderc-licenses/spirv-headers.txt"
 # Lets launchers such as Quiver show the game's settings.
 cp "$RECIPE/recomplauncher.json" "$STAGE/"
 sed 's/$/\r/' "$RECIPE/README-player.txt" > "$STAGE/docs/README.txt"
@@ -192,15 +223,29 @@ rm -rf "$STAGE"
 
 step 8 $TOTAL "Japanese voices"
 # A mod made from the player's own Japanese disc, read by the game through mods/disc-overlay.txt (see
-# disc_overlay.py). The game setting japanese_voices (Quiver: Sound > Japanese Voices) switches it at start;
-# the recipe setting JAPANESE_VOICES decides whether the mod is set up at all.
+# disc_overlay.py). The setup program's Mods tab (setup_mods.py) switches it with japanese_voices in
+# orochi-settings.ini, so switching needs no build; the recipe setting JAPANESE_VOICES decides whether it is made.
 MODS="$OUT/$DEST/mods"
 JP_VOICES="$MODS/japanese-voices"
+mkdir -p "$MODS"
+JP_ABOUT="The voice acting from your Musou Orochi disc (Japan). Text stays English; the ending video keeps the English voices."
+mods_list() { # the Mods tab's list; $1 = why the mod isn't made, or empty when it is
+    echo "# The setup program's Mods tab (WarriorsOrochi-Setup.exe). Written by the recipe on every build."
+    echo "[japanese_voices]"
+    echo "name=Voices"
+    echo "on=Japanese"
+    echo "off=English"
+    echo "default=on"
+    echo "about=$JP_ABOUT"
+    [[ -z "$1" ]] || echo "missing=$1"
+}
 if [[ "${JAPANESE_VOICES:-true}" != "true" ]]; then
     rm -f "$MODS/disc-overlay.txt"
-    info "Japanese voices are off (the setting). The game uses the English voices."
+    mods_list "Japanese voices aren't made. In Recomp Cook, tick \"Japanese voice mod\", choose your Musou Orochi disc (Japan) and Run." > "$MODS/mods.txt"
+    info "The Japanese voice mod is off (the setting). The game uses the English voices."
 elif [[ -z "${INPUT_JPDISC:-}" ]]; then
     rm -f "$MODS/disc-overlay.txt"
+    mods_list "Japanese voices aren't made: they need your Musou Orochi disc (Japan). Choose it in Recomp Cook and Run, or put it next to the US disc." > "$MODS/mods.txt"
     info "For Japanese voices, choose your Japanese disc (Musou Orochi, SLPM-66721) under Files and folders."
 else
     JP_VOICES_KEY=$(stage_key jp-voices 1 "${INPUT_DISC_SHA1:-}" "${INPUT_JPDISC_SHA1:-}" @"$RECIPE/jp_voices.py")
@@ -216,16 +261,17 @@ else
         python3 -I "$RECIPE/jp_voices.py" "$INPUT_DISC" "$INPUT_JPDISC" "$JP_VOICES"
         printf '%s' "$JP_VOICES_KEY" > "$JP_VOICES/.made-from"
     fi
-    # The game skips the ranges after [when japanese_voices] when orochi-settings.ini (which Quiver's
-    # settings write) has japanese_voices=off, so switching needs no build.
+    # The game skips the ranges after [when japanese_voices] when orochi-settings.ini has japanese_voices=off.
     { echo "# Disc sectors the game reads from mod files instead of the disc. Written by the recipe on every build."
       echo 'settings "../orochi-settings.ini"'
       echo "[when japanese_voices]"
       cat "$JP_VOICES/overlay.txt"; } > "$MODS/disc-overlay.txt"
+    mods_list "" > "$MODS/mods.txt"
     # Reported as built, so an update check finds a deleted list or mod file and runs this step again.
     echo "##published $DEST/mods/disc-overlay.txt" >&2
     mod_files | while read -r f; do echo "##published $DEST/mods/$f" >&2; done
-    info "Japanese voices are on (the ending video keeps the English ones). Untick Japanese voices and Run to switch them off; in Quiver: Settings > Sound > Japanese Voices."
+    info "The Japanese voice mod is made. Switch between Japanese and English voices in WarriorsOrochi-Setup.exe, on the Mods tab."
 fi
+echo "##published $DEST/mods/mods.txt" >&2
 info "Play with WarriorsOrochi.exe in \"$DEST\"."
 done_ok

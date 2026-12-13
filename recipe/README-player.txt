@@ -15,14 +15,20 @@ Alt+F4 = close the game.
 Game controllers connected to Windows work too.
 
 JAPANESE VOICES
-Tick Japanese voices in Recomp Cook and choose your own Japanese disc (Musou Orochi,
-SLPM-66721, as an .iso) in the row that appears; then the game uses the Japanese voices,
-and text stays English. The parts it needs are copied to mods\japanese-voices.
+Tick Japanese voice mod in Recomp Cook and choose your own Japanese disc (Musou
+Orochi, SLPM-66721, as an .iso) in the row that appears, then Run. Text stays English.
+The parts it needs are copied to mods\japanese-voices.
 (In Quiver, put the Japanese .iso in the same folder as the US disc instead.)
-To switch them off and on: in Quiver, Settings > Sound > Japanese Voices. Without
-Quiver, add the line japanese_voices=off (or =on) to orochi-settings.ini in the game
-folder. Either applies the next time the game starts, without building again.
+To switch between Japanese and English voices, open WarriorsOrochi-Setup.exe and use
+the Mods tab. It applies the next time the game starts, without building again.
 The ending video keeps the English voices.
+
+RENDERERS
+WarriorsOrochi-Setup.exe > Graphics > Renderer: PCSX2 Direct3D 11 is the safe
+choice. Direct3D 12 and Vulkan can be faster on some graphics cards, OpenGL is
+another option, Software is slow but closest to the PS2, and Built-in is the
+port's own renderer at 640x448. If the chosen one can't start, the game uses
+Direct3D 11.
 
 SAVES
 In data\mc0. Before each automatic save the previous one is copied to

@@ -2,6 +2,16 @@
 
 Each section is one release; the newest is at the top. A release's text on GitHub is its section here.
 
+## 1.5.0
+
+- **Mods tab in the setup program.** `WarriorsOrochi-Setup.exe` has a new **Mods** tab. Its **Voices** row switches between **Japanese** and **English**, and applies the next time the game starts, with no build. All game settings are now in the setup program: graphics, renderer, sound, controls, cheats and mods.
+- **All of PCSX2's renderers.** The setup program's **Renderer** row now offers **PCSX2 Direct3D 11** (recommended, as before), **Direct3D 12**, **Vulkan**, **OpenGL**, **Software** and **Built-in**. Every build includes all of them, so switching needs no **Run**. If the chosen one can't start (for example, no Vulkan driver), the game uses Direct3D 11.
+- For Vulkan, the build also makes PCSX2's shader compiler (`shaderc_shared.dll`) from source, and for Direct3D 12 it downloads Microsoft's DirectX headers. Both are the versions PCSX2 itself uses, checked against PCSX2's checksums. The shader compiler is built once and kept.
+- The Recomp Cook setting is now called **Japanese voice mod**. It decides whether the mod is made from your Japanese disc; switching the voices no longer needs a **Run**.
+- **Quiver:** the setting Sound > Japanese Voices is gone; use the setup program's Mods tab instead.
+- Fixed: saving in the setup program removed settings it didn't know, so the Japanese voices came back on after Quiver had switched them off.
+- This update compiles the game once (5–15 minutes, plus about a minute for the shader compiler), because the game and the setup program changed. Recomp Cook says so before you click **Run**. Your settings and saves are kept.
+
 ## 1.4.4
 
 - Comes with Recomp Cook 0.9.1: from now on, the update dialog also shows what's new in Recomp Cook itself, not just in this recipe.
