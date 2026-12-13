@@ -14,8 +14,8 @@ permissions:
 env:
   # The Recomp Cook release that goes into the package. Change both together, deliberately:
   # https://github.com/pkiesshauer/recomp-cook/releases lists each version's SHA-256.
-  APP_VERSION: "0.9.1"
-  APP_SHA256: "afcd6ccb1728387fc779ddd1137718f24eb9cad4ab34a7862dd90640ed68b543"
+  APP_VERSION: "0.10.0"
+  APP_SHA256: "04800c88d368037c8c2c99f0e5e4bc113558661169ebb731eba319f391bc321f"
   GAME_FOLDER: 'Warriors Orochi'
 
 jobs:
