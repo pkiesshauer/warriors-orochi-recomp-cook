@@ -1,0 +1,74 @@
+{
+  // Warriors Orochi (PS2, USA) as a Windows program, with exoteric33's ps2-native-recomp instead of the PC port.
+  // Same build.sh as the ps2-any-game recipe; game.sh holds what this game needs. Experimental.
+  // Everything game-derived stays in the build's work files and the player's output folder.
+  "schemaVersion": 1,
+  "id": "warriors-orochi-native",
+  "name": "Warriors Orochi, native recomp (experimental)",
+  "version": "0.1.0",
+  "description": "Turns your own Warriors Orochi disc (PlayStation 2, USA) into a Windows program with ps2-native-recomp: battles run at 60 fps, widescreen from PCSX2's patch. A test of a different route from the main Warriors Orochi recipe.",
+  "notes": "Experimental, needs Recomp Cook 0.11.0 or newer. Needs the USA disc (SLUS-21662) as an .iso. Start Play.cmd in the Warriors Orochi (native) folder. Keep the .iso where it is, the game reads it while you play. F1 in the game shows the keys. The first time the game reaches a new part it can pause for a few seconds while that part is translated.",
+  "tested": "2026-12-14",
+  "source": {
+    "repo": "https://github.com/exoteric33/ps2-native-recomp.git",
+    "commit": "595ba328e0cf4a94cd7f58fd3275e4208a9c6828"
+  },
+  "direct": ["llvm-mingw", "cmake", "ninja", "python"],
+  "inputs": [
+    {
+      "id": "disc",
+      "label": "Warriors Orochi disc image",
+      "description": "Your own disc (PS2, USA, SLUS-21662) as an .iso file, about 2.5 GB. Other regions don't work.",
+      "match": ["*orochi*.iso", "*.iso"],
+      "pick": "file",
+      "variants": [
+        { "label": "USA (SLUS-21662)", "sha256": "1c7a1ee34b56612593625ad327f38e3b955c850320b13cfaecada326f86df85e" }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "port",
+      "label": "Recompile the game",
+      "time": "5–20 minutes",
+      "inBuildFiles": true,
+      "dependsOn": ["recipe.json source", "setting REPO_REF", "input disc", "setting WIDESCREEN", "setting EXPLORE_ROUNDS", "build.sh", "game.sh"]
+    }
+  ],
+  "quickTime": "about a minute",
+  "settings": [
+    {
+      "key": "WIDESCREEN",
+      "label": "Widescreen (16:9)",
+      "description": "Builds in PCSX2's widescreen patch for this game (by ElHecht), downloaded from PCSX2's community patches. Menus and the HUD are stretched.",
+      "type": "bool",
+      "default": "true"
+    },
+    {
+      "key": "SCALE",
+      "label": "Resolution",
+      "description": "How sharp the picture is. Higher needs a stronger graphics card. Change it later in Play.cmd (PS2_SCALE).",
+      "type": "choice",
+      "default": "2",
+      "options": [
+        { "value": "1", "label": "PlayStation 2 (640×448)" },
+        { "value": "2", "label": "2× (1280×896)" },
+        { "value": "3", "label": "3× (1920×1344)" },
+        { "value": "4", "label": "4× (2560×1792)" }
+      ]
+    },
+    {
+      "key": "EXPLORE_ROUNDS",
+      "label": "Test runs",
+      "description": "How often the build runs the game without a window to find code it missed. More can help a game that stops at startup.",
+      "type": "choice",
+      "default": "16",
+      "advanced": true,
+      "options": [
+        { "value": "8", "label": "8 (ps2-native-recomp's default)" },
+        { "value": "16", "label": "16" },
+        { "value": "32", "label": "32" }
+      ]
+    }
+  ]
+}
